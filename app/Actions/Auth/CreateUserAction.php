@@ -14,20 +14,11 @@ class CreateUserAction
      */
     public function execute(array $data): User
     {
+        $emailExists = User::where('email', $data['email'])->exists();
 
-        $emailCount = User::where("email", $data["email"])->count();
-
-        if ($emailCount > 0) {
-            throw ValidationException::withMessages(["server" => "Email sudah digunakan oleh pengguna lain"]);
-        }
-
-        $superadminCount = User::where("role", "superadmin")->count();
-
-        $isSuperAdminAlreadyExist = $superadminCount > 0;
-
-        if ($isSuperAdminAlreadyExist && $data['role'] === "superadmin") {
+        if ($emailExists) {
             throw ValidationException::withMessages([
-                'server' => 'Superadmin hanya bisa 1 orang!',
+                'server' => 'Email sudah digunakan oleh pengguna lain',
             ]);
         }
 
@@ -35,8 +26,8 @@ class CreateUserAction
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => $data['password'],
-            'role' => $data['role'],
-            'avatar' => config('app.ui_avatar') . $data['name']
+            'role' => $data['role'] ?? 'admin',
+            'avatar' => config('app.ui_avatar').$data['name'],
         ]);
     }
 

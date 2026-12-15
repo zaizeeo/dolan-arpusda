@@ -7,7 +7,6 @@ use Illuminate\Validation\ValidationException;
 
 class DeleteUserAction
 {
-
     public function execute(string $userId, User $currentUser): void
     {
         $existingUser = User::find($userId);
@@ -24,21 +23,8 @@ class DeleteUserAction
             ]);
         }
 
-        if ($existingUser->hasSuperAdminAuthority()) {
-            throw ValidationException::withMessages([
-                'server' => 'Tidak bisa menghapus data Superadmin!',
-            ]);
-        }
-
-        if ($existingUser->role === "admin" && !$currentUser->hasSuperAdminAuthority()) {
-            throw ValidationException::withMessages([
-                'server' => 'Hanya Superadmin yang bisa menghapus seorang admin!',
-            ]);
-        }
-
         $existingUser->delete();
     }
-
 
     public function __invoke(string $userId, User $currentUser): void
     {

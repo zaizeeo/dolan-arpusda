@@ -2,11 +2,8 @@ import { User } from "@/types";
 
 export const useUserRole = (user: User) => {
     const role = user.role.toLowerCase();
-    const adminRoles = ["admin", "superadmin"];
-    const hasAdminsAuthority = adminRoles.includes(role);
-    const hasSuperAdminAuthority = role === "superadmin";
-    const hasStaffAuthority = role === "staff";
-    const canReadManagement = hasAdminsAuthority || hasStaffAuthority;
+    const hasAdminsAuthority = role === "admin";
+    const canReadManagement = hasAdminsAuthority;
 
-    return { hasAdminsAuthority, hasSuperAdminAuthority, hasStaffAuthority, canReadManagement, user };
+    return { hasAdminsAuthority, canReadManagement, user };
 };

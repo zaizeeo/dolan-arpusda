@@ -1,18 +1,11 @@
 import { Button } from "@/components/ui/button";
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { resolveInertiaErrorMessage, resolveInertiaFieldError } from "@/lib/inertia-errors";
+import { createUserSchema, type CreateUserSchemaType } from "@/lib/validations/user-management";
 import { userControllerCreate } from "@/routes";
-import {
-    createUserSchema,
-    editableUserRole,
-    getUserRoleLabel,
-    type CreateUserSchemaType,
-    type EditableUserRoleType,
-} from "@/lib/validations/user-management";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { VisitHelperOptions } from "@inertiajs/core";
 import { router } from "@inertiajs/react";
@@ -26,7 +19,7 @@ interface Props {
     onCancel?: () => void;
 }
 
-const fieldNames = ["name", "email", "role", "password", "password_confirmation"] as const;
+const fieldNames = ["name", "email", "password", "password_confirmation"] as const;
 
 const CreateUserForm = ({ onSuccess, onCancel }: Props) => {
     const [formErrorMessage, setFormErrorMessage] = useState("");
@@ -39,7 +32,6 @@ const CreateUserForm = ({ onSuccess, onCancel }: Props) => {
             email: "",
             password: "",
             password_confirmation: "",
-            role: "staff" as EditableUserRoleType,
         },
     });
 
@@ -111,33 +103,6 @@ const CreateUserForm = ({ onSuccess, onCancel }: Props) => {
                         )}
                     />
                 </div>
-
-                <Controller
-                    name="role"
-                    control={form.control}
-                    render={({ field, fieldState }) => (
-                        <Field data-invalid={fieldState.invalid}>
-                            <FieldLabel htmlFor={field.name}>Role</FieldLabel>
-                            <Select value={field.value} onValueChange={field.onChange}>
-                                <SelectTrigger id={field.name} className="w-full" aria-invalid={fieldState.invalid}>
-                                    <SelectValue placeholder="Pilih role pengguna" />
-                                </SelectTrigger>
-                                <SelectContent position="popper">
-                                    <SelectGroup>
-                                        <SelectLabel>Role Pengguna</SelectLabel>
-                                        {editableUserRole.map((role) => (
-                                            <SelectItem key={role} value={role}>
-                                                {getUserRoleLabel(role)}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectGroup>
-                                </SelectContent>
-                            </Select>
-                            <FieldDescription>Menentukan hak akses pengguna di dalam dashboard.</FieldDescription>
-                            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                        </Field>
-                    )}
-                />
 
                 <div className="grid gap-4 sm:grid-cols-2">
                     <Controller

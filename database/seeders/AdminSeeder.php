@@ -12,17 +12,10 @@ class AdminSeeder extends Seeder
      */
     public function run(): void
     {
-        User::factory()->count(3)->sequence(
-            [
-                'role' => 'superadmin',
-                'name' => 'Superadmin',
-                'email' => 'superadmin@superadmin.com',
-            ],
-            [
-                'role' => 'admin',
-                'name' => 'Admin',
-                'email' => 'admin@admin.com',
-            ],
-        )->create();
+        User::factory()->create([
+            'role' => 'admin',
+            'name' => 'Admin',
+            'email' => 'admin@admin.com',
+        ]);
     }
 }

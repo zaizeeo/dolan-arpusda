@@ -1,7 +1,6 @@
 import CreateUserForm from "@/components/forms/user-management/create-user-form";
 import DeleteUserForm from "@/components/forms/user-management/delete-user-form";
 import EditUserForm from "@/components/forms/user-management/edit-user-form";
-import PromoteToSuperadminForm from "@/components/forms/user-management/promote-to-superadmin-form";
 import DashboardLayout from "@/components/layouts/dashboard-layout";
 import UserRoleBadge from "@/components/user-role-badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -19,40 +18,17 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getInitials } from "@/lib";
 import { useUserRole } from "@/lib/hooks/use-user-role";
-import { allowedUserRole, getUserRoleLabel, type AllowedUserRoleType } from "@/lib/validations/user-management";
 import { User } from "@/types";
 import { PageProps } from "@/types/page-props";
-import {
-    ArrowUpCircle,
-    CalendarDays,
-    Crown,
-    Ellipsis,
-    GraduationCap,
-    Pencil,
-    Plus,
-    Search,
-    ShieldCheck,
-    Trash2,
-    UserCog,
-    UserPlus,
-    Users,
-} from "lucide-react";
+import { CalendarDays, Ellipsis, Pencil, Plus, Search, ShieldCheck, Trash2, UserPlus, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 
 interface Props extends PageProps {
     users: Array<User>;
 }
-
-type RoleFilter = "all" | AllowedUserRoleType;
-
-const roleFilterOptions: Array<{ value: RoleFilter; label: string }> = [
-    { value: "all", label: "Semua Role" },
-    ...allowedUserRole.map((role) => ({ value: role as RoleFilter, label: getUserRoleLabel(role) })),
-];
 
 const formatJoinDate = (value?: Date | string | null): string => {
     if (!value) {
@@ -71,67 +47,41 @@ const formatJoinDate = (value?: Date | string | null): string => {
 const UserManagementDashboardIndex = ({ auth, users = [] }: Props) => {
     const currentUser = auth.user as User;
 
-    const { hasAdminsAuthority, hasSuperAdminAuthority } = useUserRole(currentUser);
+    const { hasAdminsAuthority } = useUserRole(currentUser);
 
     const [searchQuery, setSearchQuery] = useState("");
-    const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [editingUser, setEditingUser] = useState<User | null>(null);
     const [deletingUser, setDeletingUser] = useState<User | null>(null);
-    const [promotingUser, setPromotingUser] = useState<User | null>(null);
-
-    const roleCounts = useMemo(() => {
-        const counts: Record<string, number> = { intern: 0, staff: 0, admin: 0, superadmin: 0 };
-
-        users.forEach((user) => {
-            counts[user.role] = (counts[user.role] ?? 0) + 1;
-        });
-
-        return counts;
-    }, [users]);
 
     const filteredUsers = useMemo(() => {
         const query = searchQuery.trim().toLowerCase();
 
-        return users.filter((user) => {
-            const matchesRole = roleFilter === "all" || user.role === roleFilter;
-            const matchesQuery = query.length === 0 || user.name.toLowerCase().includes(query) || user.email.toLowerCase().includes(query);
+        if (query.length === 0) {
+            return users;
+        }
 
-            return matchesRole && matchesQuery;
-        });
-    }, [users, searchQuery, roleFilter]);
+        return users.filter((user) => user.name.toLowerCase().includes(query) || user.email.toLowerCase().includes(query));
+    }, [users, searchQuery]);
 
-    const isFiltering = searchQuery.trim().length > 0 || roleFilter !== "all";
+    const isFiltering = searchQuery.trim().length > 0;
 
     const resetFilters = () => {
         setSearchQuery("");
-        setRoleFilter("all");
     };
 
     const stats = [
         {
-            label: "Total Pengguna",
+            label: "Total Admin",
             value: users.length,
-            description: "Seluruh akun terdaftar",
+            description: "Seluruh akun admin terdaftar",
             icon: Users,
         },
         {
-            label: "Admin & Superadmin",
-            value: roleCounts.admin + roleCounts.superadmin,
-            description: `${roleCounts.superadmin} superadmin, ${roleCounts.admin} admin`,
+            label: "Admin Lainnya",
+            value: Math.max(0, users.length - 1),
+            description: "Akun admin lain yang dapat dikelola",
             icon: ShieldCheck,
-        },
-        {
-            label: "Staf",
-            value: roleCounts.staff,
-            description: "Akun dengan akses operasional",
-            icon: UserCog,
-        },
-        {
-            label: "Magang",
-            value: roleCounts.intern,
-            description: "Akun dengan akses terbatas",
-            icon: GraduationCap,
         },
     ];
 
@@ -142,14 +92,14 @@ const UserManagementDashboardIndex = ({ auth, users = [] }: Props) => {
                     <div>
                         <div className="flex items-center gap-2">
                             <Badge variant="secondary" className="gap-1 font-medium">
-                                <Crown className="size-3.5 text-primary" />
+                                <ShieldCheck className="size-3.5 text-primary" />
                                 Manajemen Pengguna
                             </Badge>
                             <span className="text-xs text-muted-foreground">Jeta Arsip</span>
                         </div>
                         <h1 className="mt-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Daftar Pengguna</h1>
                         <p className="mt-1 text-sm text-muted-foreground">
-                            Kelola akun, atur hak akses, dan pantau siapa saja yang dapat mengakses dashboard.
+                            Kelola akun admin yang dapat mengakses seluruh fitur dashboard.
                         </p>
                     </div>
 
@@ -161,7 +111,7 @@ const UserManagementDashboardIndex = ({ auth, users = [] }: Props) => {
                     </div>
                 </section>
 
-                <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <section className="grid gap-4 sm:grid-cols-2">
                     {stats.map((stat) => {
                         const Icon = stat.icon;
 
@@ -203,19 +153,6 @@ const UserManagementDashboardIndex = ({ auth, users = [] }: Props) => {
                                 />
                             </div>
 
-                            <Select value={roleFilter} onValueChange={(value) => setRoleFilter(value as RoleFilter)}>
-                                <SelectTrigger className="w-full sm:w-40" aria-label="Filter role">
-                                    <SelectValue placeholder="Semua Role" />
-                                </SelectTrigger>
-                                <SelectContent position="popper">
-                                    {roleFilterOptions.map((option) => (
-                                        <SelectItem key={option.value} value={option.value}>
-                                            {option.label}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-
                             {isFiltering && (
                                 <Button variant="ghost" size="sm" onClick={resetFilters}>
                                     Reset
@@ -248,13 +185,13 @@ const UserManagementDashboardIndex = ({ auth, users = [] }: Props) => {
                                                     <EmptyDescription>
                                                         {users.length === 0
                                                             ? "Tambahkan pengguna pertama untuk mulai mengelola akses dashboard."
-                                                            : "Coba ubah kata kunci pencarian atau filter role yang dipilih."}
+                                                            : "Coba ubah kata kunci pencarian yang dimasukkan."}
                                                     </EmptyDescription>
                                                 </EmptyHeader>
                                                 <EmptyContent>
                                                     {isFiltering ? (
                                                         <Button variant="outline" size="sm" onClick={resetFilters}>
-                                                            Reset Filter
+                                                            Reset Pencarian
                                                         </Button>
                                                     ) : (
                                                         <Button size="sm" onClick={() => setIsCreateOpen(true)}>
@@ -269,13 +206,10 @@ const UserManagementDashboardIndex = ({ auth, users = [] }: Props) => {
                                 ) : (
                                     filteredUsers.map((user, index) => {
                                         const isCurrentUser = currentUser.id === user.id;
-                                        const targetIsSuperadmin = user.role === "superadmin";
-                                        const targetIsAdmin = user.role === "admin";
 
-                                        const canEdit = hasAdminsAuthority && !isCurrentUser && !(targetIsSuperadmin && !hasSuperAdminAuthority);
-                                        const canPromote = hasSuperAdminAuthority && !isCurrentUser && targetIsAdmin;
-                                        const canDelete = hasSuperAdminAuthority && !isCurrentUser && !targetIsSuperadmin;
-                                        const hasActions = canEdit || canPromote || canDelete;
+                                        const canEdit = hasAdminsAuthority && !isCurrentUser;
+                                        const canDelete = hasAdminsAuthority && !isCurrentUser;
+                                        const hasActions = canEdit || canDelete;
 
                                         return (
                                             <TableRow key={user.id}>
@@ -329,12 +263,6 @@ const UserManagementDashboardIndex = ({ auth, users = [] }: Props) => {
                                                                         Ubah Data
                                                                     </DropdownMenuItem>
                                                                 )}
-                                                                {canPromote && (
-                                                                    <DropdownMenuItem onSelect={() => setPromotingUser(user)}>
-                                                                        <ArrowUpCircle />
-                                                                        Jadikan Superadmin
-                                                                    </DropdownMenuItem>
-                                                                )}
                                                                 {canDelete && (
                                                                     <>
                                                                         <DropdownMenuSeparator />
@@ -367,7 +295,7 @@ const UserManagementDashboardIndex = ({ auth, users = [] }: Props) => {
                         </span>
                         {isFiltering && (
                             <Button variant="link" size="sm" className="h-auto p-0 text-xs" onClick={resetFilters}>
-                                Hapus filter
+                                Hapus pencarian
                             </Button>
                         )}
                     </CardFooter>
@@ -378,7 +306,7 @@ const UserManagementDashboardIndex = ({ auth, users = [] }: Props) => {
                 <DialogContent className="sm:max-w-lg">
                     <DialogHeader>
                         <DialogTitle>Buat Pengguna Baru</DialogTitle>
-                        <DialogDescription>Lengkapi data berikut untuk menambahkan pengguna baru.</DialogDescription>
+                        <DialogDescription>Lengkapi data berikut untuk menambahkan pengguna admin baru.</DialogDescription>
                     </DialogHeader>
                     <CreateUserForm onSuccess={() => setIsCreateOpen(false)} onCancel={() => setIsCreateOpen(false)} />
                 </DialogContent>
@@ -402,7 +330,6 @@ const UserManagementDashboardIndex = ({ auth, users = [] }: Props) => {
             </Dialog>
 
             <DeleteUserForm user={deletingUser} onClose={() => setDeletingUser(null)} />
-            <PromoteToSuperadminForm user={promotingUser} onClose={() => setPromotingUser(null)} />
         </DashboardLayout>
     );
 };

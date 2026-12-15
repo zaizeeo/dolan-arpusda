@@ -242,7 +242,7 @@ class SurveyTest extends TestCase
 
     public function test_authenticated_users_can_view_read_only_survey_statistics(): void
     {
-        $staff = User::factory()->create(['role' => 'staff']);
+        $admin = User::factory()->create();
         $survey = Survey::factory()->create(['is_active' => true]);
         $question = SurveyQuestion::factory()->create([
             'survey_id' => $survey->id,
@@ -260,7 +260,7 @@ class SurveyTest extends TestCase
             'survey_question_option_id' => $option->id,
         ]);
 
-        $this->actingAs($staff)
+        $this->actingAs($admin)
             ->get(route('survey-statistics-index'))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('dashboard/survey-statistics')
@@ -279,11 +279,11 @@ class SurveyTest extends TestCase
 
     public function test_survey_statistics_limits_recent_responses_to_six(): void
     {
-        $staff = User::factory()->create(['role' => 'staff']);
+        $admin = User::factory()->create();
         $survey = Survey::factory()->create(['is_active' => true]);
         SurveyResponse::factory()->count(7)->create(['survey_id' => $survey->id]);
 
-        $this->actingAs($staff)
+        $this->actingAs($admin)
             ->get(route('survey-statistics-index'))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('stats.total_responses', 7)
@@ -344,19 +344,16 @@ class SurveyTest extends TestCase
         $this->assertSoftDeleted('survey_question_options', ['id' => $option->id]);
     }
 
-    public function test_staff_can_view_survey_questions_but_cannot_manage_them(): void
+    public function test_non_admin_cannot_view_or_manage_survey_questions(): void
     {
-        $staff = User::factory()->create(['role' => 'staff']);
-        $survey = Survey::factory()->create(['is_active' => true]);
+        $nonAdmin = User::factory()->create(['role' => 'staff']);
+        Survey::factory()->create(['is_active' => true]);
 
-        $this->actingAs($staff)
+        $this->actingAs($nonAdmin)
             ->get(route('survey-question-index'))
-            ->assertInertia(fn (AssertableInertia $page) => $page
-                ->component('dashboard/management/survey/question')
-                ->where('survey.id', $survey->id)
-            );
+            ->assertRedirect(route('guest-book-statistics-index'));
 
-        $this->actingAs($staff)
+        $this->actingAs($nonAdmin)
             ->post(route('create-survey-question'), [])
             ->assertRedirect(route('guest-book-statistics-index'));
     }
