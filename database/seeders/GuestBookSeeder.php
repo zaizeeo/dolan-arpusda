@@ -22,6 +22,7 @@ class GuestBookSeeder extends Seeder
      */
     private const REQUIRED_QUESTIONS = [
         'Nama',
+        'Apakah anda bersama rombongan?',
         'Jenis Kelamin',
         'Pendidikan Terakhir',
         'Pekerjaan',
@@ -42,6 +43,7 @@ class GuestBookSeeder extends Seeder
             $this->call(GuestBookQuestionSeeder::class);
         }
 
+        /** @var Collection<string, GuestBookQuestion> $questions */
         $questions = GuestBookQuestion::query()
             ->with(['options' => fn ($query) => $query->where('is_active', true)->orderBy('sequence_number')])
             ->orderBy('sequence_number')
@@ -164,6 +166,10 @@ class GuestBookSeeder extends Seeder
             [
                 'guest_book_question_id' => $questions['Nama']->id,
                 'custom_text' => fake('id_ID')->name(),
+            ],
+            [
+                'guest_book_question_id' => $questions['Apakah anda bersama rombongan?']->id,
+                'guest_book_question_option_id' => $this->randomOption($questions['Apakah anda bersama rombongan?'])->id,
             ],
             [
                 'guest_book_question_id' => $questions['Jenis Kelamin']->id,

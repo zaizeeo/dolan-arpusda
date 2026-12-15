@@ -16,12 +16,17 @@ class GuestBookQuestionSeeder extends Seeder
         DB::transaction(function () {
             $this->createQuestion(1, 'Nama', 'Isi Namamu');
 
-            $this->createQuestion(2, 'Jenis Kelamin', 'Isi Jenis Kelamin', [
+            $this->createQuestion(2, 'Apakah anda bersama rombongan?', 'Beri tahu kami bila anda bersama rombongan', [
+                ['label' => 'Ya'],
+                ['label' => 'Tidak'],
+            ]);
+
+            $this->createQuestion(3, 'Jenis Kelamin', 'Isi Jenis Kelamin', [
                 ['label' => 'Laki-Laki'],
                 ['label' => 'Perempuan'],
             ]);
 
-            $this->createQuestion(3, 'Pendidikan Terakhir', 'Isi Pendidikan Terakhir', [
+            $this->createQuestion(4, 'Pendidikan Terakhir', 'Isi Pendidikan Terakhir', [
                 ['label' => 'TK'],
                 ['label' => 'SD'],
                 ['label' => 'SMP'],
@@ -32,7 +37,7 @@ class GuestBookQuestionSeeder extends Seeder
                 ['label' => 'S3'],
             ]);
 
-            $this->createQuestion(4, 'Pekerjaan', 'Isi Pekerjaan', [
+            $this->createQuestion(5, 'Pekerjaan', 'Isi Pekerjaan', [
                 ['label' => 'PNS'],
                 ['label' => 'TNI/POLRI'],
                 ['label' => 'Guru'],
@@ -46,9 +51,9 @@ class GuestBookQuestionSeeder extends Seeder
                 ['label' => 'Lainnya', 'is_allow_custom_text' => true],
             ]);
 
-            $this->createQuestion(5, 'Alamat');
+            $this->createQuestion(6, 'Alamat');
 
-            $this->createQuestion(6, 'Keperluan Layanan', null, [
+            $this->createQuestion(7, 'Keperluan Layanan', null, [
                 ['label' => 'Bimbingan/Konsultasi'],
                 ['label' => 'Peminjaman Arsip'],
                 ['label' => 'Penelusuran Arsip'],
