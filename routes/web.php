@@ -76,7 +76,7 @@ Route::prefix('/_api')->group(function () {
     Route::post('/survey', [SurveyController::class, 'submit'])->name('survey.submit');
 });
 
-Route::prefix('/dashboard')->middleware(['auth.middleware'])->group(function () {
+Route::prefix('/dashboard')->middleware(['auth.middleware', 'dashboard-prevent-not-found.middleware'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::get('/settings', [ProfileController::class, 'settings'])->name('settings');
@@ -96,3 +96,10 @@ Route::prefix('/dashboard')->middleware(['auth.middleware'])->group(function () 
         Route::get('/users', [UserController::class, 'index'])->name('user-controller-index')->middleware(['admins.middleware']);
     });
 });
+
+Route::any('/dashboard/{fallbackPlaceholder?}', function () {
+    abort(404);
+})
+    ->where('fallbackPlaceholder', '.*')
+    ->fallback()
+    ->middleware(['dashboard-prevent-not-found.middleware']);

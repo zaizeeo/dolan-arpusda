@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\AdminsMiddleware;
 use App\Http\Middleware\AuthMiddleware;
+use App\Http\Middleware\DashboardPreventNotFoundMiddleware;
 use App\Http\Middleware\GuestMiddleware;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\ManagementReadMiddleware;
@@ -29,6 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admins.middleware' => AdminsMiddleware::class,
             'management.read.middleware' => ManagementReadMiddleware::class,
             'super-admin.middleware' => SuperadminMiddleware::class,
+            'dashboard-prevent-not-found.middleware' => DashboardPreventNotFoundMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
