@@ -33,16 +33,11 @@ class User extends Authenticatable
 
     public function hasAdminsAuthority(): bool
     {
-        return in_array(strtolower($this->role), ['admin', 'superadmin']);
-    }
-
-    public function hasSuperAdminAuthority(): bool
-    {
-        return in_array(strtolower($this->role), ['superadmin']);
+        return strtolower($this->role) === 'admin';
     }
 
     public function canReadManagement(): bool
     {
-        return in_array(strtolower($this->role), ['staff', 'admin', 'superadmin'], true);
+        return $this->hasAdminsAuthority();
     }
 }

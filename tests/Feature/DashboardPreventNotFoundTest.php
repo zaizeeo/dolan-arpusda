@@ -38,7 +38,7 @@ class DashboardPreventNotFoundTest extends TestCase
     #[DataProvider('missingDashboardPathsProvider')]
     public function test_authenticated_get_request_to_missing_dashboard_path_redirects_to_guest_book_statistics(string $path): void
     {
-        $user = User::factory()->create(['role' => 'staff']);
+        $user = User::factory()->create();
 
         $response = $this->actingAs($user)->get($path);
 
@@ -47,7 +47,7 @@ class DashboardPreventNotFoundTest extends TestCase
 
     public function test_authenticated_get_request_to_dashboard_route_that_aborts_not_found_redirects_to_guest_book_statistics(): void
     {
-        $user = User::factory()->create(['role' => 'staff']);
+        $user = User::factory()->create();
         Route::middleware(['web', 'auth.middleware', 'dashboard-prevent-not-found.middleware'])
             ->get('/dashboard/testing-abort-404', fn () => abort(404));
 
@@ -58,7 +58,7 @@ class DashboardPreventNotFoundTest extends TestCase
 
     public function test_authenticated_get_request_to_dashboard_route_with_missing_model_redirects_to_guest_book_statistics(): void
     {
-        $user = User::factory()->create(['role' => 'staff']);
+        $user = User::factory()->create();
         Route::middleware(['web', 'auth.middleware', 'dashboard-prevent-not-found.middleware'])
             ->get('/dashboard/testing-model-not-found', fn () => throw new ModelNotFoundException);
 
@@ -94,7 +94,7 @@ class DashboardPreventNotFoundTest extends TestCase
 
     public function test_valid_dashboard_route_still_renders_normally(): void
     {
-        $user = User::factory()->create(['role' => 'staff']);
+        $user = User::factory()->create();
 
         $response = $this->actingAs($user)->get(route('guest-book-statistics-index'));
 

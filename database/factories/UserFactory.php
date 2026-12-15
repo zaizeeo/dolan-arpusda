@@ -30,7 +30,7 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => Hash::make('password'),
             'avatar' => config('app.ui_avatar').fake()->name(),
-            'role' => 'staff',
+            'role' => 'admin',
             'remember_token' => Str::random(10),
         ];
     }

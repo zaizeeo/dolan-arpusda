@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Actions\Auth\CreateUserAction;
 use App\Actions\Auth\DeleteUserAction;
 use App\Actions\Auth\EditUserAction;
-use App\Actions\Auth\PromoteUserToSuperadminAction;
 use App\Http\Requests\Auth\CreateUserRequest;
 use App\Http\Requests\Auth\EditUserRequest;
 use App\Models\User;
@@ -23,7 +22,10 @@ class UserController extends Controller
 
     public function createUser(CreateUserRequest $request, CreateUserAction $createUserAction)
     {
-        $createUserAction->execute($request->validated());
+        $createUserAction->execute([
+            ...$request->validated(),
+            'role' => 'admin',
+        ]);
 
         return redirect()->back()->with('success', 'User berhasil dibuat');
     }
@@ -37,15 +39,11 @@ class UserController extends Controller
 
     public function editUser(EditUserRequest $request, string $id, EditUserAction $editUserAction)
     {
-        $editUserAction->execute($request->validated(), $id, $request->user());
+        $editUserAction->execute([
+            ...$request->validated(),
+            'role' => 'admin',
+        ], $id, $request->user());
 
         return redirect()->back();
-    }
-
-    public function promoteToSuperadmin(Request $request, string $id, PromoteUserToSuperadminAction $promoteUserToSuperadminAction)
-    {
-        $promoteUserToSuperadminAction->execute($id, $request->user());
-
-        return redirect()->back()->with('success', 'User berhasil dipromosikan menjadi Superadmin!');
     }
 }

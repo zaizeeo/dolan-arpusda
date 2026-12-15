@@ -2,17 +2,10 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/components/ui/input-group";
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
 import { resolveInertiaErrorMessage, resolveInertiaFieldError } from "@/lib/inertia-errors";
+import { editUserSchema, type EditUserSchemaType } from "@/lib/validations/user-management";
 import { userControllerEdit } from "@/routes";
-import {
-    editUserSchema,
-    editableUserRole,
-    getUserRoleLabel,
-    type EditableUserRoleType,
-    type EditUserSchemaType,
-} from "@/lib/validations/user-management";
 import { User } from "@/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { VisitHelperOptions } from "@inertiajs/core";
@@ -28,7 +21,7 @@ interface Props {
     onCancel?: () => void;
 }
 
-const formFields = ["name", "email", "role", "password"] as const;
+const formFields = ["name", "email", "password"] as const;
 
 const EditUserForm = ({ user, onSuccess, onCancel }: Props) => {
     const [formErrorMessage, setFormErrorMessage] = useState("");
@@ -39,7 +32,6 @@ const EditUserForm = ({ user, onSuccess, onCancel }: Props) => {
         defaultValues: {
             name: user.name,
             email: user.email,
-            role: user.role as EditableUserRoleType,
             password: "",
         },
     });
@@ -55,10 +47,6 @@ const EditUserForm = ({ user, onSuccess, onCancel }: Props) => {
 
         if (data.email !== user.email) {
             payload.email = data.email;
-        }
-
-        if (data.role !== user.role) {
-            payload.role = data.role;
         }
 
         if (data.password) {
@@ -137,33 +125,6 @@ const EditUserForm = ({ user, onSuccess, onCancel }: Props) => {
                         )}
                     />
                 </div>
-
-                <Controller
-                    name="role"
-                    control={form.control}
-                    render={({ field, fieldState }) => (
-                        <Field data-invalid={fieldState.invalid}>
-                            <FieldLabel htmlFor={field.name}>Role</FieldLabel>
-                            <Select value={field.value} onValueChange={field.onChange}>
-                                <SelectTrigger id={field.name} className="w-full" aria-invalid={fieldState.invalid}>
-                                    <SelectValue placeholder="Pilih role pengguna" />
-                                </SelectTrigger>
-                                <SelectContent position="popper">
-                                    <SelectGroup>
-                                        <SelectLabel>Role Pengguna</SelectLabel>
-                                        {editableUserRole.map((role) => (
-                                            <SelectItem key={role} value={role}>
-                                                {getUserRoleLabel(role)}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectGroup>
-                                </SelectContent>
-                            </Select>
-                            <FieldDescription>Role Superadmin hanya dapat diberikan melalui aksi promosi.</FieldDescription>
-                            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-                        </Field>
-                    )}
-                />
 
                 <Controller
                     name="password"

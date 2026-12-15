@@ -12,21 +12,9 @@ export interface User extends TimeStamps {
 }
 
 export enum UserRole {
-    INTERNSHIP = "intern",
-    STAFF = "staff",
     ADMIN = "admin",
-    SUPERADMIN = "superadmin",
 }
 
-export const convertUserRoleTOEnum = (role: string): UserRole => {
-    switch (role) {
-        case "superadmin":
-            return UserRole.SUPERADMIN;
-        case "admin":
-            return UserRole.ADMIN;
-        case "intern":
-            return UserRole.INTERNSHIP;
-        default:
-            return UserRole.STAFF;
-    }
+export const convertUserRoleTOEnum = (_role: string): UserRole => {
+    return UserRole.ADMIN;
 };

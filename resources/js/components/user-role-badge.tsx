@@ -1,19 +1,16 @@
 import { Badge } from "@/components/ui/badge";
 import { getUserRoleLabel } from "@/lib/validations/user-management";
-import { Crown, GraduationCap, ShieldCheck, UserCog } from "lucide-react";
+import { ShieldCheck, UserCog } from "lucide-react";
 
 type UserRoleBadgeVariant = "default" | "secondary" | "outline";
 
 interface UserRoleConfig {
-    icon: typeof Crown;
+    icon: typeof ShieldCheck;
     variant: UserRoleBadgeVariant;
 }
 
 const userRoleConfig: Record<string, UserRoleConfig> = {
-    superadmin: { icon: Crown, variant: "default" },
     admin: { icon: ShieldCheck, variant: "secondary" },
-    staff: { icon: UserCog, variant: "outline" },
-    intern: { icon: GraduationCap, variant: "outline" },
 };
 
 interface Props {

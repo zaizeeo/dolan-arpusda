@@ -28,7 +28,6 @@ class CreateUserRequest extends FormRequest
             'name' => ['required', 'string', 'min:2', 'max:128'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'max:32'],
-            'role' => ['required', 'string', 'in:intern,staff,admin,superadmin'],
         ];
     }
 
@@ -49,8 +48,6 @@ class CreateUserRequest extends FormRequest
             'password.required' => 'Password harus diisi',
             'password.min' => 'Password minimal 8 karakter',
             'password.max' => 'Password maksimal 32 karakter',
-            'role.required' => 'Pilih role yang tersedia',
-            'role.in' => 'Role harus diantara magang, staff, admin, dan superadmin',
         ];
     }
 
