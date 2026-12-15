@@ -55,16 +55,6 @@ class SurveyQuestionSeeder extends Seeder
                 ],
                 [
                     'nomor' => 4,
-                    'pertanyaan' => 'Bagaimana pendapat Saudara tentang kewajaran biaya/tarif dalam pelayanan?',
-                    'opsi' => [
-                        'Sangat Mahal',
-                        'Mahal',
-                        'Murah',
-                        'Gratis',
-                    ],
-                ],
-                [
-                    'nomor' => 5,
                     'pertanyaan' => 'Bagaimana pendapat Saudara tentang kesesuaian produk pelayanan antara yang tercantum dalam standar pelayanan dengan hasil yang diberikan?',
                     'opsi' => [
                         'Tidak Sesuai',
@@ -74,7 +64,7 @@ class SurveyQuestionSeeder extends Seeder
                     ],
                 ],
                 [
-                    'nomor' => 6,
+                    'nomor' => 5,
                     'pertanyaan' => 'Bagaimana pendapat Saudara tentang kompetensi/kemampuan petugas dalam pelayanan?',
                     'opsi' => [
                         'Tidak Kompeten',
@@ -84,7 +74,7 @@ class SurveyQuestionSeeder extends Seeder
                     ],
                 ],
                 [
-                    'nomor' => 7,
+                    'nomor' => 6,
                     'pertanyaan' => 'Bagaimana pendapat Saudara tentang perilaku petugas selama pelayanan terkait kesopanan dan keramahan?',
                     'opsi' => [
                         'Tidak Sopan dan Ramah',
@@ -94,7 +84,7 @@ class SurveyQuestionSeeder extends Seeder
                     ],
                 ],
                 [
-                    'nomor' => 8,
+                    'nomor' => 7,
                     'pertanyaan' => 'Bagaimana pendapat Saudara tentang penanganan pengaduan pengguna layanan?',
                     'opsi' => [
                         'Tidak Ada',
@@ -104,7 +94,7 @@ class SurveyQuestionSeeder extends Seeder
                     ],
                 ],
                 [
-                    'nomor' => 9,
+                    'nomor' => 8,
                     'pertanyaan' => 'Bagaimana pendapat Saudara tentang kualitas sarana dan prasarana?',
                     'opsi' => [
                         'Buruk',
