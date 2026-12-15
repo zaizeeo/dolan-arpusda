@@ -19,17 +19,17 @@ class GuestBookSeederTest extends TestCase
     {
         $this->seed();
 
-        $this->assertSame(6, GuestBookQuestion::count());
-        $this->assertSame(27, GuestBookQuestionOption::count());
+        $this->assertSame(7, GuestBookQuestion::count());
+        $this->assertSame(29, GuestBookQuestionOption::count());
         $this->assertSame(24, GuestBook::count());
-        $this->assertSame(24 * 6, GuestBookAnswer::count());
+        $this->assertSame(24 * 7, GuestBookAnswer::count());
     }
 
     public function test_guest_book_seeder_creates_questions_when_called_standalone(): void
     {
         $this->seed(GuestBookSeeder::class);
 
-        $this->assertSame(6, GuestBookQuestion::count());
+        $this->assertSame(7, GuestBookQuestion::count());
         $this->assertSame(24, GuestBook::count());
     }
 
@@ -38,7 +38,7 @@ class GuestBookSeederTest extends TestCase
         $this->seed();
 
         GuestBook::with('answers.question')->get()->each(function (GuestBook $guestBook) {
-            $this->assertCount(6, $guestBook->answers);
+            $this->assertCount(7, $guestBook->answers);
 
             $sequences = $guestBook->answers
                 ->map(fn (GuestBookAnswer $answer) => $answer->question->sequence_number)
@@ -93,9 +93,9 @@ class GuestBookSeederTest extends TestCase
         $this->seed(GuestBookQuestionSeeder::class);
         $this->seed(GuestBookSeeder::class);
 
-        $this->assertSame(6, GuestBookQuestion::count());
-        $this->assertSame(27, GuestBookQuestionOption::count());
+        $this->assertSame(7, GuestBookQuestion::count());
+        $this->assertSame(29, GuestBookQuestionOption::count());
         $this->assertSame(24, GuestBook::count());
-        $this->assertSame(24 * 6, GuestBookAnswer::count());
+        $this->assertSame(24 * 7, GuestBookAnswer::count());
     }
 }
