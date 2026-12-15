@@ -23,8 +23,8 @@ class SurveySeederTest extends TestCase
 
         $this->assertDatabaseCount('surveys', 1);
         $this->assertSame('SURVEI KEPUASAN MASYARAKAT TENTANG PELAYANAN KEARSIPAN - TAHUN 2026', $survey->title);
-        $this->assertSame(10, SurveyQuestion::where('survey_id', $survey->id)->count());
-        $this->assertSame(36, $survey->questions()->withCount('options')->get()->sum('options_count'));
+        $this->assertSame(9, SurveyQuestion::where('survey_id', $survey->id)->count());
+        $this->assertSame(32, $survey->questions()->withCount('options')->get()->sum('options_count'));
         $this->assertSame(0, $survey->questions()->where('label', 'Nama')->firstOrFail()->options()->count());
     }
 
@@ -73,6 +73,6 @@ class SurveySeederTest extends TestCase
         $this->seed(SurveySeeder::class);
 
         $this->assertDatabaseCount('survey_responses', 12);
-        $this->assertDatabaseCount('survey_answers', 120);
+        $this->assertDatabaseCount('survey_answers', 108);
     }
 }
